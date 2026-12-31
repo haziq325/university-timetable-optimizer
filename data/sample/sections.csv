@@ -1,0 +1,4 @@
+id,course_id,instructor_id,cohort_id,sessions_per_week,room_type
+S01,CS101,I01,C01,2,lecture
+S02,CS102,I01,C01,1,lab
+S03,MA101,I02,C02,2,lecture

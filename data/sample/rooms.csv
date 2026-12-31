@@ -1,0 +1,3 @@
+id,name,capacity,room_type
+R01,Lecture Hall 1,40,lecture
+R02,Computing Lab 1,30,lab

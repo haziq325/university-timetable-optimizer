@@ -5,11 +5,19 @@ An automated scheduling system designed to generate
 conflict-free university timetables using constraint
 optimization algorithms.
 
-## Project Status
+## Day 1 status
 
-Under Development
+Day 1 covers the FastAPI and React scaffolds, the SQLite data model, and local
+CSV import. The sample contains three sections that require five weekly
+meetings. Import validation checks the CSV structure, field values, uniqueness,
+and foreign keys. The tests verify that an invalid import rolls back and the
+database can then accept a corrected dataset.
 
-## Features
+- [SQLite schema](backend/schema.sql)
+- [Scheduling constraints](code/constraints.md)
+- [Import validation tests](tester/test_import_data.py)
+
+## Planned features
 
 - Automated timetable generation
 - Instructor conflict detection
@@ -36,10 +44,70 @@ Under Development
 - Optimize classroom utilization.
 - Compare greedy and constraint-based algorithms.
 
-## Installation
+## Project layout
 
-Installation instructions will be added as
-development progresses.
+| Directory | Contents |
+| --- | --- |
+| `backend/` | FastAPI entry point, SQLite schema, and CSV import CLI |
+| `frontend/` | React and Vite starter |
+| `code/` | Scheduling rules for the algorithm implementation |
+| `tester/` | Import validation tests |
+| `data/sample/` | Synthetic CSV dataset |
+
+## Local setup
+
+Use Python 3.12 or 3.13 and Node.js 22.12 or newer. From the repository root
+in PowerShell, create the Python environment and install dependencies.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt -r tester/requirements.txt
+```
+
+The CSV importer uses Python's standard library. Load the sample fixture into a
+new database and run the tests from the repository root.
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.import_data data/sample timetable.db
+.\.venv\Scripts\python.exe -m pytest tester
+```
+
+The sample import creates 3 courses, 2 instructors, 2 cohorts, 2 rooms, 5 slots,
+3 sections, and 6 instructor availability records. The assignment table starts
+empty. If `timetable.db` already contains the sample, use it as-is or pass a
+different filename to import again. An invalid row reports its CSV filename and
+line number, and the import transaction rolls back.
+
+To run the FastAPI scaffold locally, start Uvicorn from the repository root
+and open `http://127.0.0.1:8000/health`.
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload
+```
+
+In a separate terminal, start the React scaffold and open
+`http://localhost:5173`.
+
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+Run `npm.cmd run build` from `frontend/` to verify the production build.
+
+## CSV format
+
+An import directory must contain all seven UTF-8 CSV files. Use the headers
+and column order in `data/sample/`. IDs are case-sensitive and unique within
+their table. Sizes, capacities, and session counts are positive whole numbers.
+Use `lecture` or `lab` for room types, `Mon` through `Sun` for weekdays, and
+whole-hour starts in 24-hour `HH:00` format. A section references one course,
+one instructor, and one cohort. Each listed instructor/slot pair is a slot that
+instructor can teach.
+
+See [scheduling constraints](code/constraints.md) for the meeting and room
+allocation rules.
 
 ## Screenshots
 

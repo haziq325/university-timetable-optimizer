@@ -5,6 +5,8 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.uv-cache/
+.uv-python/
 
 # Environment variables
 .env
@@ -17,6 +19,7 @@ venv/
 # Node.js
 node_modules/
 dist/
+.npm-cache/
 
 # IDE
 .vscode/
