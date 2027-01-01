@@ -20,3 +20,9 @@ The assignment table also enforces one row per section and meeting number and
 one meeting per room and slot. The Day 2 scheduler applies the placement rules
 while assigning meetings. The independent checker checks all rules above and
 reports duplicate, invalid, and missing meetings in a proposed schedule.
+
+Day 3 models each eligible meeting, room, and slot combination with a binary
+variable. It selects exactly one combination per meeting and limits each room,
+instructor, and cohort to one meeting per slot. Its soft objective adds one
+penalty point for each meeting that starts before 10:00. Earlier meetings are
+allowed when the availability and placement rules permit them.

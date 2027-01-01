@@ -42,6 +42,35 @@ feasible schedule.
 - [Independent checker](backend/schedule_validation.py)
 - [Day 2 tests](tester/test_schedule.py)
 
+## Day 3 CP-SAT optimizer
+
+Run the optimizer and compare it with the greedy baseline from the repository
+root in PowerShell.
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.schedule timetable.db --algorithm cp-sat --time-limit 5
+.\.venv\Scripts\python.exe -m backend.schedule timetable.db --algorithm compare --time-limit 5
+```
+
+The optimizer minimizes the number of meetings that start before 10:00.
+Comparison mode reports that penalty for each independently validated complete
+schedule and measures the runtime of each algorithm. CP-SAT runtime includes
+model construction and search. The time limit applies to the search and
+defaults to five seconds. Both algorithms assign all five sample meetings with
+a penalty of 2. The sample test suite also includes a case where CP-SAT lowers
+the greedy score from 1 to 0.
+
+- `OPTIMAL` means CP-SAT found a valid schedule and proved the minimum penalty.
+- `FEASIBLE` means CP-SAT found a valid schedule and optimality is unproven.
+- `INFEASIBLE` means the hard constraints rule out a complete schedule.
+- `UNKNOWN` means the search ended without a schedule or an infeasibility proof.
+
+Comparison mode uses the optimizer's result for its exit status. Exit code 0
+means it returned an independently validated complete schedule.
+
+- [CP-SAT model](backend/cp_sat_scheduler.py)
+- [Scheduling tests](tester/test_schedule.py)
+
 ## Planned features
 
 - Automated timetable generation

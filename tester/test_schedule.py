@@ -6,10 +6,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import pytest
+from ortools.sat.python import cp_model
 
+from backend.cp_sat_scheduler import optimize_schedule
 from backend.greedy_scheduler import generate_greedy_schedule
 from backend.import_data import import_dataset
-from backend.schedule_data import Assignment, load_schedule_data
+from backend.schedule_data import Assignment, Room, ScheduleData, Section, Slot, load_schedule_data
+from backend.schedule_quality import schedule_penalty
 from backend.schedule_validation import validate_schedule
 
 
@@ -98,3 +101,86 @@ def test_cli_checks_complete_and_impossible_datasets(database, room_capacity, ex
         assert "S03 is missing sessions 1-2." in result.stdout
     with closing(sqlite3.connect(database)) as connection:
         assert connection.execute("SELECT count(*) FROM assignments").fetchone() == (0,)
+
+
+def test_cp_sat_improves_early_slot_penalty():
+    data = ScheduleData(
+        sections={"S01": Section("I01", "C01", 25, 1, "lecture")},
+        rooms={
+            "R01": Room(30, "lecture"),
+            "R02": Room(20, "lecture"),
+            "R03": Room(30, "lab"),
+        },
+        slots={"T01": Slot("Mon", "09:00"), "T02": Slot("Mon", "10:00")},
+        availability=frozenset({("I01", "T01"), ("I01", "T02")}),
+    )
+
+    baseline = generate_greedy_schedule(data)
+    result = optimize_schedule(data, time_limit=5)
+
+    assert result.status == "OPTIMAL"
+    assert result.assignments == (Assignment("S01", 1, "R01", "T02"),)
+    assert validate_schedule(data, result.assignments) == []
+    assert schedule_penalty(data, result.assignments) == 0
+    assert schedule_penalty(data, baseline) == 1
+
+
+@pytest.mark.parametrize("shared_resource", ["room", "instructor", "cohort"])
+def test_cp_sat_rejects_unavoidable_overlap(shared_resource):
+    instructor = "I01" if shared_resource == "instructor" else "I02"
+    cohort = "C01" if shared_resource == "cohort" else "C02"
+    rooms = {"R01": Room(30, "lecture")}
+    if shared_resource != "room":
+        rooms["R02"] = Room(30, "lecture")
+    data = ScheduleData(
+        sections={
+            "S01": Section("I01", "C01", 25, 1, "lecture"),
+            "S02": Section(instructor, cohort, 25, 1, "lecture"),
+        },
+        rooms=rooms,
+        slots={"T01": Slot("Mon", "10:00")},
+        availability=frozenset({("I01", "T01"), (instructor, "T01")}),
+    )
+
+    result = optimize_schedule(data, time_limit=5)
+
+    assert result.status == "INFEASIBLE"
+    assert result.assignments == ()
+
+
+def test_cp_sat_reports_unknown_without_reading_solution(data, monkeypatch):
+    def stop_search(solver, model):
+        assert solver.parameters.max_time_in_seconds == 0.01
+        return cp_model.UNKNOWN
+
+    monkeypatch.setattr(cp_model.CpSolver, "solve", stop_search)
+    result = optimize_schedule(data, time_limit=0.01)
+
+    assert result.status == "UNKNOWN"
+    assert result.assignments == ()
+
+
+def test_cp_sat_returns_feasible_schedule_before_optimality_proof(data, monkeypatch):
+    solve = cp_model.CpSolver.solve
+
+    def return_feasible(solver, model):
+        assert solve(solver, model) == cp_model.OPTIMAL
+        return cp_model.FEASIBLE
+
+    monkeypatch.setattr(cp_model.CpSolver, "solve", return_feasible)
+    result = optimize_schedule(data, time_limit=5)
+
+    assert result.status == "FEASIBLE"
+    assert len(result.assignments) == 5
+    assert validate_schedule(data, result.assignments) == []
+
+
+def test_cli_compares_schedulers(database):
+    result = subprocess.run(
+        [sys.executable, "-m", "backend.schedule", str(database), "--algorithm", "compare"],
+        cwd=ROOT, capture_output=True, text=True, check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "VALID | 5/5 sessions assigned | Early-slot penalty 2 | Runtime" in result.stdout
+    assert "OPTIMAL | 5/5 sessions assigned | Early-slot penalty 2 | Runtime" in result.stdout
