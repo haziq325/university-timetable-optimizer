@@ -1,0 +1,100 @@
+import sqlite3
+import subprocess
+import sys
+from contextlib import closing
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import pytest
+
+from backend.greedy_scheduler import generate_greedy_schedule
+from backend.import_data import import_dataset
+from backend.schedule_data import Assignment, load_schedule_data
+from backend.schedule_validation import validate_schedule
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture
+def database():
+    with TemporaryDirectory() as directory:
+        path = Path(directory) / "timetable.db"
+        import_dataset(ROOT / "data" / "sample", path)
+        yield path
+
+
+@pytest.fixture
+def data(database):
+    with closing(sqlite3.connect(database)) as connection:
+        return load_schedule_data(connection)
+
+
+def test_greedy_schedule_assigns_all_sample_sessions(data):
+    assignments = generate_greedy_schedule(data)
+
+    assert len(assignments) == 5
+    assert assignments == generate_greedy_schedule(data)
+    assert validate_schedule(data, assignments) == []
+
+
+@pytest.mark.parametrize(("assignments", "expected_issues"), [
+    (
+        [Assignment("S01", 1, "R01", "T01"), Assignment("S03", 1, "R01", "T01")],
+        {"room_overlap", "missing_sessions"},
+    ),
+    (
+        [Assignment("S01", 1, "R01", "T01"), Assignment("S02", 1, "R02", "T01")],
+        {"instructor_overlap", "cohort_overlap", "missing_sessions"},
+    ),
+    (
+        [Assignment("S02", 1, "R01", "T03")],
+        {"room_type", "instructor_unavailable", "missing_sessions"},
+    ),
+    (
+        [Assignment("S02", 1, "R02", "T01"), Assignment("S02", 1, "R02", "T02")],
+        {"duplicate_session", "missing_sessions"},
+    ),
+    (
+        [Assignment("S01", 3, "R01", "T01"), Assignment("unknown", 1, "R99", "T99")],
+        {"invalid_session", "unknown_section", "unknown_room", "unknown_slot", "missing_sessions"},
+    ),
+])
+def test_validator_checks_proposed_assignments(data, assignments, expected_issues):
+    assert {issue.code for issue in validate_schedule(data, assignments)} == expected_issues
+
+
+def test_room_capacity_is_checked_by_scheduler_and_validator(database):
+    with closing(sqlite3.connect(database)) as connection:
+        connection.execute("UPDATE rooms SET capacity = 19 WHERE id = 'R01'")
+        data = load_schedule_data(connection)
+
+    assignments = generate_greedy_schedule(data)
+    assert len(assignments) == 1
+    assert {issue.code for issue in validate_schedule(data, assignments)} == {"missing_sessions"}
+
+    invalid_assignment = Assignment("S01", 1, "R01", "T02")
+    issues = validate_schedule(data, [*assignments, invalid_assignment])
+    assert {issue.code for issue in issues} == {"room_capacity", "missing_sessions"}
+
+
+@pytest.mark.parametrize(("room_capacity", "exit_code", "status"), [
+    (40, 0, "VALID | 5/5 sessions assigned"),
+    (19, 1, "INCOMPLETE | 1/5 sessions assigned"),
+])
+def test_cli_checks_complete_and_impossible_datasets(database, room_capacity, exit_code, status):
+    with closing(sqlite3.connect(database)) as connection, connection:
+        connection.execute("UPDATE rooms SET capacity = ? WHERE id = 'R01'", (room_capacity,))
+
+    result = subprocess.run(
+        [sys.executable, "-m", "backend.schedule", str(database)],
+        cwd=ROOT, capture_output=True, text=True, check=False,
+    )
+
+    assert result.returncode == exit_code, result.stderr
+    assert result.stdout.splitlines()[0] == status
+    if exit_code == 1:
+        assert "S01 is missing sessions 1-2." in result.stdout
+        assert "S03 is missing sessions 1-2." in result.stdout
+    with closing(sqlite3.connect(database)) as connection:
+        assert connection.execute("SELECT count(*) FROM assignments").fetchone() == (0,)

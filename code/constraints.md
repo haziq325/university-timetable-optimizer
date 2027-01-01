@@ -17,6 +17,6 @@ identify at most one slot, so meetings overlap exactly when they share a slot.
 
 Day 1 imports dataset records and checks their structure, values, and references.
 The assignment table also enforces one row per section and meeting number and
-one meeting per room and slot. The Day 2 scheduler and conflict checker will
-apply the full set of timetable rules. A dataset can pass import and still be
-infeasible to schedule.
+one meeting per room and slot. The Day 2 scheduler applies the placement rules
+while assigning meetings. The independent checker checks all rules above and
+reports duplicate, invalid, and missing meetings in a proposed schedule.

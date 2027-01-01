@@ -17,6 +17,31 @@ database can then accept a corrected dataset.
 - [Scheduling constraints](code/constraints.md)
 - [Import validation tests](tester/test_import_data.py)
 
+## Day 2 greedy scheduler
+
+Generate and validate a timetable from an imported database. From the
+repository root in PowerShell, run the following command. Use the existing
+`timetable.db` if you already imported the sample.
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.schedule timetable.db
+```
+
+The sample returns `VALID | 5/5 sessions assigned`. The command reads the
+database and prints the assignments. The scheduler prioritizes sections with
+fewer eligible room and slot combinations. It tries the earliest slots and
+smallest eligible rooms first.
+
+The independent checker reports placement conflicts and missing sessions.
+The command exits with code 0 for `VALID`, 1 for `INCOMPLETE` or `INVALID`,
+and 2 when it cannot read the database. An incomplete greedy result can come
+from an impossible dataset or from earlier choices in a dataset that has a
+feasible schedule.
+
+- [Greedy scheduler](backend/greedy_scheduler.py)
+- [Independent checker](backend/schedule_validation.py)
+- [Day 2 tests](tester/test_schedule.py)
+
 ## Planned features
 
 - Automated timetable generation
@@ -48,10 +73,10 @@ database can then accept a corrected dataset.
 
 | Directory | Contents |
 | --- | --- |
-| `backend/` | FastAPI entry point, SQLite schema, and CSV import CLI |
+| `backend/` | FastAPI, SQLite, CSV import, and scheduling and validation modules |
 | `frontend/` | React and Vite starter |
 | `code/` | Scheduling rules for the algorithm implementation |
-| `tester/` | Import validation tests |
+| `tester/` | Import, scheduler, and conflict-checker tests |
 | `data/sample/` | Synthetic CSV dataset |
 
 ## Local setup
