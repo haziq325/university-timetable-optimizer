@@ -8,8 +8,9 @@ const apiProxy = {
   },
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  base: mode === 'space' ? './' : '/',
   plugins: [react()],
   server: { proxy: apiProxy },
   preview: { proxy: apiProxy },
-})
+}))

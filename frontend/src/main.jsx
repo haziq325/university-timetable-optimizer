@@ -109,13 +109,13 @@ function Timetable({ meetings }) {
   )
 }
 
-function ScheduleResult({ schedule }) {
+function ScheduleResult({ schedule, csvUrl = `/api/schedules/${schedule.id}/csv`, download }) {
   const { metrics, status, valid } = schedule
   return (
     <section className="schedule" aria-labelledby="schedule-title">
       <div className="schedule-heading">
         <h2 id="schedule-title">Weekly timetable</h2>
-        {valid && <a className="secondary" href={`/api/schedules/${schedule.id}/csv`}>Export CSV</a>}
+        {valid && <a className="secondary" href={csvUrl} download={download}>Export CSV</a>}
       </div>
       <dl className="metrics" aria-label="Schedule results">
         <div><dt>Solver status</dt><dd className={valid ? 'success' : 'failure'}>{status}</dd></div>
@@ -233,6 +233,18 @@ function App() {
   )
 }
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode><App /></StrictMode>,
-)
+const root = createRoot(document.getElementById('root'))
+if (import.meta.env.MODE === 'space') {
+  Promise.all([import('./space-sample.json'), import('./space-sample.csv?url&no-inline')])
+    .then(([schedule, csv]) => root.render(
+      <main className="page">
+        <header className="page-header">
+          <h1>University Timetable Optimizer</h1>
+        </header>
+        <p>Explore the sample timetable generated with CP-SAT. Run the local app to schedule a new dataset.</p>
+        <ScheduleResult schedule={schedule.default} csvUrl={csv.default} download="sample-timetable.csv" />
+      </main>,
+    ))
+} else {
+  root.render(<StrictMode><App /></StrictMode>)
+}

@@ -1,0 +1,6 @@
+weekday,start_time,course_id,course,section_id,session_number,instructor,cohort,room
+Mon,09:00,CS101,Introduction to Programming,S01,1,Ayesha Khan,Computer Science Year 1,Lecture Hall 1
+Tue,09:00,CS101,Introduction to Programming,S01,2,Ayesha Khan,Computer Science Year 1,Lecture Hall 1
+Mon,10:00,CS102,Programming Lab,S02,1,Ayesha Khan,Computer Science Year 1,Computing Lab 1
+Mon,11:00,MA101,Discrete Mathematics,S03,1,Bilal Ahmed,Computer Science Year 2,Lecture Hall 1
+Tue,10:00,MA101,Discrete Mathematics,S03,2,Bilal Ahmed,Computer Science Year 2,Lecture Hall 1

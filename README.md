@@ -33,6 +33,30 @@ conflicts. Filtering changes the grid. **Export CSV** downloads the full
 schedule. The browser URL includes the saved schedule ID so the timetable can
 be reopened while the local API is running.
 
+## Free Hugging Face demo
+
+The [Static Space package](space-demo/) displays the five-meeting sample solved
+with CP-SAT. Visitors can filter the timetable and download the sample CSV.
+Generating schedules from new CSV files requires the local app described above.
+
+Create a [Hugging Face Space](https://huggingface.co/new-space) with the
+**Static** SDK. From the repository root in PowerShell, install the CLI, log in
+with a [write token](https://huggingface.co/settings/tokens), and upload the
+contents of `space-demo/`. Replace `YOUR_USERNAME/YOUR_SPACE` with the Space ID.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -U huggingface_hub
+.\.venv\Scripts\hf.exe auth login
+.\.venv\Scripts\hf.exe upload YOUR_USERNAME/YOUR_SPACE space-demo . --repo-type space
+```
+
+Open the Space's **App** tab after the upload. To rebuild the static site after
+frontend changes, use this command from the project root.
+
+```powershell
+npm.cmd --prefix frontend run build -- --mode space --outDir ../space-demo/site --emptyOutDir
+```
+
 ## How it works
 
 - **Greedy first-fit** schedules sections with fewer eligible placements first and takes

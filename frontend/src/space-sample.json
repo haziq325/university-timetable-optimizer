@@ -1,0 +1,92 @@
+{
+  "algorithm": "cp-sat",
+  "status": "OPTIMAL",
+  "valid": true,
+  "detail": "",
+  "metrics": {
+    "required": 5,
+    "assigned": 5,
+    "unassigned": 0,
+    "hard_conflicts": 0,
+    "runtime_ms": 7.770299911499023,
+    "early_penalty": 2
+  },
+  "issues": [],
+  "assignments": [
+    {
+      "section_id": "S01",
+      "session_number": 1,
+      "room_id": "R01",
+      "slot_id": "T01",
+      "course_id": "CS101",
+      "course": "Introduction to Programming",
+      "instructor": "Ayesha Khan",
+      "cohort": "Computer Science Year 1",
+      "instructor_id": "I01",
+      "cohort_id": "C01",
+      "room": "Lecture Hall 1",
+      "weekday": "Mon",
+      "start_time": "09:00"
+    },
+    {
+      "section_id": "S01",
+      "session_number": 2,
+      "room_id": "R01",
+      "slot_id": "T04",
+      "course_id": "CS101",
+      "course": "Introduction to Programming",
+      "instructor": "Ayesha Khan",
+      "cohort": "Computer Science Year 1",
+      "instructor_id": "I01",
+      "cohort_id": "C01",
+      "room": "Lecture Hall 1",
+      "weekday": "Tue",
+      "start_time": "09:00"
+    },
+    {
+      "section_id": "S02",
+      "session_number": 1,
+      "room_id": "R02",
+      "slot_id": "T02",
+      "course_id": "CS102",
+      "course": "Programming Lab",
+      "instructor": "Ayesha Khan",
+      "cohort": "Computer Science Year 1",
+      "instructor_id": "I01",
+      "cohort_id": "C01",
+      "room": "Computing Lab 1",
+      "weekday": "Mon",
+      "start_time": "10:00"
+    },
+    {
+      "section_id": "S03",
+      "session_number": 1,
+      "room_id": "R01",
+      "slot_id": "T03",
+      "course_id": "MA101",
+      "course": "Discrete Mathematics",
+      "instructor": "Bilal Ahmed",
+      "cohort": "Computer Science Year 2",
+      "instructor_id": "I02",
+      "cohort_id": "C02",
+      "room": "Lecture Hall 1",
+      "weekday": "Mon",
+      "start_time": "11:00"
+    },
+    {
+      "section_id": "S03",
+      "session_number": 2,
+      "room_id": "R01",
+      "slot_id": "T05",
+      "course_id": "MA101",
+      "course": "Discrete Mathematics",
+      "instructor": "Bilal Ahmed",
+      "cohort": "Computer Science Year 2",
+      "instructor_id": "I02",
+      "cohort_id": "C02",
+      "room": "Lecture Hall 1",
+      "weekday": "Tue",
+      "start_time": "10:00"
+    }
+  ]
+}
